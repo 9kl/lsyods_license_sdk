@@ -1,18 +1,42 @@
 [build-system]
-requires = ["setuptools>=61.0,<81.0", "wheel>=0.42.0,<0.48.0"]
+requires = ["setuptools>=77.0.0,<81.0.0", "wheel>=0.42.0,<0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "lsyods_license_sdk"
-version = "0.1.0"
+version = "0.3.0"
 description = "Shared machine identity and offline license SDK for LSY ODS products"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "成都领数云科技有限公司" },
+]
 requires-python = ">=3.10"
+keywords = ["license", "offline-license", "ed25519", "machine-fingerprint", "lsyods"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security :: Cryptography",
+    "Typing :: Typed",
+]
 dependencies = [
     "cryptography>=41.0.0,<49.0.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/9kl/lsyods_license_sdk"
+Repository = "https://github.com/9kl/lsyods_license_sdk.git"
+Issues = "https://github.com/9kl/lsyods_license_sdk/issues"
+
 [project.scripts]
 lsyods-license-keygen = "lsyods_license_sdk.cli:main"
+lsyods-artifact-keygen = "lsyods_license_sdk.cli:artifact_main"
 
 [dependency-groups]
 dev = [
@@ -31,6 +55,9 @@ default = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+lsyods_license_sdk = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -2,7 +2,7 @@
 setlocal
 
 echo ====================================
-echo   LSY ODS License SDK wheel build
+echo   LSY ODS License SDK package build
 echo ====================================
 echo.
 
@@ -19,12 +19,15 @@ if errorlevel 1 (
 )
 
 if exist "dist\*.whl" del /q "dist\*.whl"
-uv build --wheel
+if exist "dist\*.tar.gz" del /q "dist\*.tar.gz"
+
+uv build --no-sources
 if errorlevel 1 (
-    echo [ERROR] Wheel build failed.
+    echo [ERROR] Package build failed.
     exit /b 1
 )
 
 echo [OK] Output: dist\
 dir /b "dist\*.whl" 2>nul
+dir /b "dist\*.tar.gz" 2>nul
 endlocal
