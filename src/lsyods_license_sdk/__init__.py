@@ -31,7 +31,7 @@ from lsyods_license_sdk.license import (
     verify_license,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "ArtifactSignatureError",
