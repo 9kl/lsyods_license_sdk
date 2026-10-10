@@ -1,4 +1,4 @@
-"""Ed25519 signing protocol for LSY ODS deployment ZIP artifacts."""
+"""Ed25519 signing protocol for LSY ODS deployment and build artifacts."""
 
 import base64
 import hashlib
@@ -41,11 +41,18 @@ def calculate_artifact_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _validate_deployment_zip(zip_path: Path) -> Path:
-    zip_path = Path(zip_path).resolve()
-    if not zipfile.is_zipfile(zip_path):
-        raise ArtifactSignatureError(f"Package is not a valid ZIP file: {zip_path}")
-    return zip_path
+def _validate_artifact(path: Path, deploy_method: str) -> Path:
+    path = Path(path).resolve()
+    if not path.is_file():
+        raise ArtifactSignatureError(f"Artifact file does not exist: {path}")
+    if deploy_method == "python_exe_build":
+        if path.suffix.lower() == ".exe":
+            return path
+        if path.suffix.lower() != ".zip":
+            raise ArtifactSignatureError(f"Python EXE build artifact must use the .exe or .zip extension: {path}")
+    if not zipfile.is_zipfile(path):
+        raise ArtifactSignatureError(f"Package is not a valid ZIP file: {path}")
+    return path
 
 
 def _validate_deploy_method(deploy_method: str) -> str:
@@ -71,8 +78,8 @@ def create_artifact_signature(
     deploy_method: str,
     created_at: Optional[str] = None,
 ) -> Dict[str, Any]:
-    zip_path = _validate_deployment_zip(zip_path)
     deploy_method = _validate_deploy_method(deploy_method)
+    zip_path = _validate_artifact(zip_path, deploy_method)
     payload = {
         "schema_version": ARTIFACT_SIGNATURE_SCHEMA_VERSION,
         "algorithm": ARTIFACT_SIGNATURE_ALGORITHM,
@@ -108,8 +115,8 @@ def verify_artifact_signature(
     trusted_keys: Mapping[str, str],
     expected_sha256: str = "",
 ) -> Dict[str, Any]:
-    zip_path = _validate_deployment_zip(zip_path)
     expected_method = _validate_deploy_method(expected_method)
+    zip_path = _validate_artifact(zip_path, expected_method)
     document = dict(document)
     missing = sorted(ARTIFACT_SIGNATURE_FIELDS - document.keys())
     unexpected = sorted(document.keys() - ARTIFACT_SIGNATURE_FIELDS)
